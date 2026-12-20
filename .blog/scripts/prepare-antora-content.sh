@@ -10,6 +10,7 @@ ATTACHMENTS_DIR="$ASSETS_DIR/attachments"
 TOOLS_ATTACH_DIR="$ATTACHMENTS_DIR/tools"
 NAV_FILE="$BLOG_DIR/docs/modules/ROOT/nav.adoc"
 ABOUT_SRC_FILE="$ROOT_DIR/about.adoc"
+PRIVACY_SRC_FILE="$ROOT_DIR/privacy.adoc"
 INDEX_SRC_FILE="$ROOT_DIR/index.adoc"
 
 mkdir -p "$PAGES_DIR" "$ATTACHMENTS_DIR"
@@ -31,6 +32,10 @@ while IFS= read -r -d '' file; do
   fi
 
   if [[ "$rel" == "index.adoc" ]]; then
+    continue
+  fi
+
+  if [[ "$rel" == "about.adoc" || "$rel" == "privacy.adoc" ]]; then
     continue
   fi
 
@@ -85,6 +90,10 @@ else
 
 This page introduces the Documents site.
 ABOUT
+fi
+
+if [[ -f "$PRIVACY_SRC_FILE" ]]; then
+  cp "$PRIVACY_SRC_FILE" "$PAGES_DIR/privacy.adoc"
 fi
 
 {
@@ -144,6 +153,7 @@ HEADER
 ** xref:about.adoc[About]
 ** xref:pages.adoc[All Pages]
 ** xref:tools.adoc[Tools]
+** xref:privacy.adoc[Privacy]
 * Documents
 NAV_HEADER
 

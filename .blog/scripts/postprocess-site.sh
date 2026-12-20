@@ -20,3 +20,11 @@ if [[ -d "$SITE_DIR/_attachments/tools" ]]; then
   mkdir -p "$SITE_DIR/tools"
   cp -a "$SITE_DIR/_attachments/tools/." "$SITE_DIR/tools/"
 fi
+
+# Publish root static files that Antora does not copy (ads.txt, robots.txt, CNAME).
+ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
+for f in ads.txt robots.txt CNAME; do
+  if [[ -f "$ROOT_DIR/$f" ]]; then
+    cp "$ROOT_DIR/$f" "$SITE_DIR/$f"
+  fi
+done
