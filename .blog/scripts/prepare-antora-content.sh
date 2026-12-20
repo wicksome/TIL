@@ -115,40 +115,73 @@ try:
 except Exception:
     git_dates = {}
 
-# Normalize diagram blocks in copied pages: [puml] and [source,puml] /
-# [source,plantuml] / [source,mermaid] become [plantuml] / [mermaid] so the
-# diagram extension renders them instead of showing raw @startuml source.
-# Lines inside an existing delimited block are left alone (syntax examples).
+# Normalize diagram blocks in copied pages so the diagram extension renders
+# them instead of showing raw source. Covered forms (surveyed across posts):
+#   [puml] / [plantuml] / [ditaa] / [mermaid] with optional extra attributes
+#     (e.g. [ditaa, align="center"], [plantuml,align="center"]) and an
+#     optional .Title line before the delimiter
+#   [source,puml] / [source,plantuml] / [source,mermaid] / [source,ditaa]
+#   ```puml / ```plantuml / ```mermaid / ```ditaa markdown fences
+#   [source] or bare delimited blocks whose first line is @startuml/@start...
+# Lines inside an existing delimited block are left alone (syntax examples,
+# e.g. the [plantuml] example inside a [source] block in asciidoc/README).
 for f in til.rglob("*.adoc"):
     lines = f.read_text(errors="ignore").splitlines()
     out, delim, changed = [], None, False
     fence = False
-    for i, line in enumerate(lines):
+    pending = False  # diagram attribute emitted; next delimiter opens it
+    def kind_of(name):
+        return name if name in ("mermaid", "ditaa") else "plantuml"
+    def block_start(i):
+        # Index of the delimiter line for a block starting at/after i,
+        # skipping an optional .Title line; None if there is no delimiter.
+        j = i
+        if j < len(lines) and re.fullmatch(r"\.(?!\.\.\.)[^\s].*", lines[j].strip()):
+            j += 1
+        if j < len(lines) and re.fullmatch(r"(\.{4,}|-{4,})", lines[j].strip()):
+            return j
+        return None
+    def first_content_is_diagram(delim_idx):
+        k = delim_idx + 1
+        while k < len(lines) and not lines[k].strip():
+            k += 1
+        return k < len(lines) and bool(re.match(r"@start\w+", lines[k].strip()))
+    i = 0
+    while i < len(lines):
+        line = lines[i]
         stripped = line.strip()
         if fence:
             if stripped == "```":
                 out.append("...."); fence = False
             else:
                 out.append(line)
-            continue
+            i += 1; continue
         if delim:
             out.append(line)
             if stripped == delim:
                 delim = None
-            continue
-        fm = re.fullmatch(r"```(puml|plantuml|mermaid)", stripped)
+            i += 1; continue
+        fm = re.fullmatch(r"```\s*(puml|plantuml|plnatuml|mermaid|ditaa)", stripped)
         if fm:
-            kind = "mermaid" if fm.group(1) == "mermaid" else "plantuml"
-            out.append(f"[{kind}]"); out.append("....")
-            fence = True; changed = True; continue
-        m = re.fullmatch(r"\[(?:source,\s*)?(puml|plantuml|mermaid)\]", stripped)
-        nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
-        if m and re.fullmatch(r"(\.{4,}|-{4,})", nxt):
-            kind = "mermaid" if m.group(1) == "mermaid" else "plantuml"
-            out.append(f"[{kind}]"); changed = True; continue
+            out.append(f"[{kind_of(fm.group(1))}]"); out.append("....")
+            fence = True; changed = True; i += 1; continue
+        m = re.fullmatch(r"\[(?:source,\s*)?(puml|plantuml|plnatuml|mermaid|ditaa)(?:,[^\]]*)?\]", stripped)
+        if m and block_start(i + 1) is not None:
+            out.append(f"[{kind_of(m.group(1))}]"); pending = True; changed = True; i += 1; continue
+        # [source] (or other plain attribute) wrapping @start... source,
+        # and bare delimited blocks starting with @start...
+        if re.fullmatch(r"\[source\]", stripped):
+            d = block_start(i + 1)
+            if d is not None and first_content_is_diagram(d):
+                out.append("[plantuml]"); pending = True; changed = True; i += 1; continue
+        if pending and re.fullmatch(r"(\.{4,}|-{4,})", stripped):
+            out.append(line); delim = stripped; pending = False; i += 1; continue
+        if re.fullmatch(r"(\.{4,}|-{4,})", stripped) and first_content_is_diagram(i):
+            out.append("[plantuml]"); out.append(line)
+            delim = stripped; changed = True; i += 1; continue
         if re.fullmatch(r"(\.{4,}|-{4,}|={4,}|_{4,}|\*{4,}|\+{4,})", stripped):
             delim = stripped
-        out.append(line)
+        out.append(line); i += 1
     if changed:
         f.write_text("\n".join(out) + "\n")
 
