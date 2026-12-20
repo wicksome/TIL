@@ -122,3 +122,28 @@ html, body {
   border-top: 1px solid var(--ml-border);
   color: var(--ml-muted);
 }
+
+/* Mobile readability */
+@media screen and (max-width: 1023px) {
+  .doc {
+    padding: 1.25rem 1.1rem 3rem;
+    font-size: 0.97rem;
+    line-height: 1.7;
+  }
+  .doc h1 { font-size: 1.55rem; }
+  .doc h2 { font-size: 1.22rem; margin-top: 1.9em; }
+  .doc h3 { font-size: 1.05rem; margin-top: 1.5em; }
+  .doc p, .doc li { word-break: keep-all; overflow-wrap: break-word; }
+  .doc pre, .listingblock pre {
+    padding: 0.8rem 0.85rem;
+    font-size: 0.82rem;
+    overflow-x: auto;
+  }
+  .doc table.tableblock { display: block; overflow-x: auto; }
+  .navbar-brand .navbar-item { font-size: 1rem; }
+  .toolbar { font-size: 0.85rem; }
+}
+@media screen and (max-width: 480px) {
+  .doc { padding: 1rem 0.95rem 2.5rem; font-size: 0.95rem; }
+  .doc h1 { font-size: 1.4rem; }
+}
