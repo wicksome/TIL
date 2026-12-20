@@ -36,5 +36,6 @@ function registerDiagram (registry, name, type) {
 
 module.exports.register = function (registry) {
   registerDiagram(registry, 'plantuml', 'plantuml')
+  registerDiagram(registry, 'puml', 'plantuml')
   registerDiagram(registry, 'mermaid', 'mermaid')
 }
