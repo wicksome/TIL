@@ -310,3 +310,31 @@ body.search-open { overflow: hidden; }
 .category-back-link:hover { border-color: var(--ml-accent); text-decoration: none !important; }
 .category-back-link.is-top { margin: 0.2rem 0 1.2rem; }
 .category-back-link.is-bottom { margin-top: 2.5rem; }
+
+/* Floating TOC (replaces the default sidebar TOC) */
+aside.toc.sidebar { display: none !important; }
+.floating-toc { position: fixed; z-index: 60; }
+.floating-toc-toggle { display: none; }
+.floating-toc-panel { font-size: 0.88rem; }
+.floating-toc-title { font-weight: 700; margin-bottom: 0.5rem; color: var(--ml-text); }
+.floating-toc-panel ul { list-style: none; margin: 0; padding: 0; }
+.floating-toc-item { margin: 0.28rem 0; line-height: 1.45; }
+.floating-toc-item.is-h3 { padding-left: 0.9rem; font-size: 0.84rem; }
+.floating-toc-item a { color: var(--ml-muted) !important; display: block; }
+.floating-toc-item a:hover { color: var(--ml-accent) !important; text-decoration: none !important; }
+.floating-toc-item.is-active a { color: var(--ml-accent) !important; font-weight: 700; }
+@media screen and (min-width: 1280px) {
+  .floating-toc { top: 6rem; right: max(1.5rem, calc((100vw - 78rem) / 2 + 1.5rem)); width: 13rem; }
+  .floating-toc-panel { max-height: calc(100vh - 8rem); overflow-y: auto;
+    border-left: 1px solid var(--ml-border); padding-left: 1rem; }
+}
+@media screen and (max-width: 1279px) {
+  .floating-toc { right: 1rem; bottom: 1rem; }
+  .floating-toc-toggle { display: inline-block; border: 1px solid var(--ml-border);
+    background: #fff; color: var(--ml-text); border-radius: 999px; padding: 0.55rem 1.1rem;
+    font-size: 0.9rem; font-weight: 700; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14); cursor: pointer; }
+  .floating-toc-panel { display: none; position: absolute; right: 0; bottom: 3.4rem; width: 16rem;
+    max-height: 60vh; overflow-y: auto; background: #fff; border: 1px solid var(--ml-border);
+    border-radius: 12px; padding: 1rem 1.1rem; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18); }
+  .floating-toc.is-open .floating-toc-panel { display: block; }
+}
