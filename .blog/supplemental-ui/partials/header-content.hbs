@@ -1,3 +1,4 @@
+<style>#site-search-input::placeholder{color:#1a1a1a;opacity:1;font-weight:700}</style>
 <header class="header">
   <nav class="navbar" role="navigation" aria-label="main navigation">
     <div class="navbar-brand">
@@ -10,7 +11,7 @@
     </div>
     <div id="topbar-nav" class="navbar-menu">
       <div class="navbar-item" style="position:relative">
-        <input id="site-search-input" type="search" placeholder="⌕" aria-label="검색" title="검색 (Ctrl+K)" style="padding:6px 8px;border:1px solid #e8ebef;border-radius:8px;font-size:16px;width:64px;text-align:center">
+        <input id="site-search-input" type="search" placeholder="⌕" aria-label="검색" title="검색 (Ctrl+K)" onfocus="this.style.width='190px';this.style.textAlign='left'" onblur="if(!this.value){this.style.width='52px';this.style.textAlign='center'}" style="padding:6px 8px;border:1px solid #d5dbe3;border-radius:8px;font-size:20px;font-weight:700;color:#1a1a1a;width:52px;text-align:center;transition:width .2s ease">
         <div id="site-search-results" style="display:none;position:absolute;top:44px;right:0;width:320px;max-height:60vh;overflow:auto;background:#fff;border:1px solid #e8ebef;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.12);z-index:50"></div>
       </div>
       <div class="navbar-end">
