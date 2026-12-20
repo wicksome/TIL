@@ -1,3 +1,14 @@
 = About
 
 == 누구인가?
+
+개발하면서 배운 것들을 기록하는 TIL(Today I Learned) 블로그입니다.
+Java, Spring, JavaScript, 인프라, 도구 사용법 등 실무에서 마주친 문제와 해결 과정을 정리합니다.
+
+== 연락처
+
+* GitHub: https://github.com/wicksome
+
+== 개인정보처리방침
+
+link:/privacy.html[개인정보처리방침]을 참고해 주세요.
