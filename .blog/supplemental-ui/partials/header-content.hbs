@@ -1,4 +1,3 @@
-<style>#site-search-input::placeholder{color:#1a1a1a;opacity:1;font-weight:700}</style>
 <header class="header">
   <nav class="navbar" role="navigation" aria-label="main navigation">
     <div class="navbar-brand">
@@ -16,10 +15,7 @@
         <a class="navbar-item" href="/tags.html">태그</a>
         <a class="navbar-item" href="/tools.html">Tools</a>
         <a class="navbar-item" href="/about.html">About</a>
-      <div class="navbar-item" style="position:relative">
-        <input id="site-search-input" type="search" placeholder="⌕" aria-label="검색" title="검색 (Ctrl+K)" onfocus="this.style.width='190px';this.style.textAlign='left'" onblur="if(!this.value){this.style.width='34px';this.style.textAlign='center'}" style="padding:2px 4px;border:0;background:transparent;outline:none;font-size:20px;font-weight:700;color:#1a1a1a;width:34px;text-align:center;transition:width .2s ease">
-        <div id="site-search-results" style="display:none;position:absolute;top:44px;right:0;width:320px;max-height:60vh;overflow:auto;background:#fff;border:1px solid #e8ebef;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.12);z-index:50"></div>
-      </div>
+      <div class="navbar-item"><button id="site-search-button" type="button" aria-label="검색" title="검색 (Ctrl+K)" style="border:0;background:transparent;cursor:pointer;font-size:20px;font-weight:700;color:#1a1a1a;padding:2px 4px;line-height:1">⌕</button></div>
       </div>
     </div>
   </nav>
