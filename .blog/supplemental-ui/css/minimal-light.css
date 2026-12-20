@@ -277,3 +277,64 @@ a.pagination-link:hover { color: var(--ml-accent) !important; border-color: var(
 .diagramblock { margin: 1.25rem 0; text-align: center; }
 .diagramblock img { max-width: 100%; height: auto; }
 .diagramblock .title { color: var(--ml-muted); font-size: 0.9rem; margin-bottom: 0.5rem; }
+
+/* Spotlight-style search modal */
+body.search-open { overflow: hidden; }
+.search-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px); display: flex; justify-content: center; align-items: flex-start;
+  padding: 12vh 1rem 1rem; }
+.search-overlay[hidden] { display: none; }
+.search-modal { width: 100%; max-width: 36rem; background: #fff; border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28); overflow: hidden; }
+.search-modal-head { display: flex; align-items: center; gap: 0.6rem; padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid var(--ml-border); }
+.search-modal-icon { font-size: 1.25rem; font-weight: 700; color: var(--ml-muted); }
+.search-modal-input { flex: 1; border: 0; outline: none; font-size: 1.1rem; color: var(--ml-text);
+  background: transparent; min-width: 0; }
+.search-modal-esc { font-size: 0.72rem; color: var(--ml-muted); border: 1px solid var(--ml-border);
+  border-radius: 5px; padding: 0.1rem 0.4rem; font-family: inherit; }
+.search-modal-results { max-height: 50vh; overflow-y: auto; padding: 0.4rem; }
+.search-modal-empty { padding: 1.4rem 1rem; text-align: center; color: var(--ml-muted); font-size: 0.95rem; }
+.search-result { display: flex; align-items: baseline; gap: 0.7rem; padding: 0.65rem 0.8rem;
+  border-radius: 9px; color: var(--ml-text) !important; }
+.search-result:hover, .search-result.is-selected { background: var(--ml-soft); text-decoration: none !important; }
+.search-result-title { font-weight: 600; }
+.search-result-meta { color: var(--ml-muted); font-size: 0.8rem; text-transform: uppercase; }
+.search-modal-foot { padding: 0.55rem 1.1rem; border-top: 1px solid var(--ml-border);
+  color: var(--ml-muted); font-size: 0.78rem; }
+
+/* Category back link on article pages */
+.category-back-link { display: inline-block; font-size: 0.9rem; font-weight: 600;
+  color: var(--ml-accent) !important; border: 1px solid var(--ml-border); border-radius: 999px;
+  padding: 0.3rem 0.85rem; }
+.category-back-link:hover { border-color: var(--ml-accent); text-decoration: none !important; }
+.category-back-link.is-top { margin: 0.2rem 0 1.2rem; }
+.category-back-link.is-bottom { margin-top: 2.5rem; }
+
+/* Floating TOC (replaces the default sidebar TOC) */
+aside.toc.sidebar { display: none !important; }
+.floating-toc { position: fixed; z-index: 60; }
+.floating-toc-toggle { display: none; }
+.floating-toc-panel { font-size: 0.88rem; }
+.floating-toc-title { font-weight: 700; margin-bottom: 0.5rem; color: var(--ml-text); }
+.floating-toc-panel ul { list-style: none; margin: 0; padding: 0; }
+.floating-toc-item { margin: 0.28rem 0; line-height: 1.45; }
+.floating-toc-item.is-h3 { padding-left: 0.9rem; font-size: 0.84rem; }
+.floating-toc-item a { color: var(--ml-muted) !important; display: block; }
+.floating-toc-item a:hover { color: var(--ml-accent) !important; text-decoration: none !important; }
+.floating-toc-item.is-active a { color: var(--ml-accent) !important; font-weight: 700; }
+@media screen and (min-width: 1280px) {
+  .floating-toc { top: 6rem; right: max(1.5rem, calc((100vw - 78rem) / 2 + 1.5rem)); width: 13rem; }
+  .floating-toc-panel { max-height: calc(100vh - 8rem); overflow-y: auto;
+    border-left: 1px solid var(--ml-border); padding-left: 1rem; }
+}
+@media screen and (max-width: 1279px) {
+  .floating-toc { right: 1rem; bottom: 1rem; }
+  .floating-toc-toggle { display: inline-block; border: 1px solid var(--ml-border);
+    background: #fff; color: var(--ml-text); border-radius: 999px; padding: 0.55rem 1.1rem;
+    font-size: 0.9rem; font-weight: 700; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14); cursor: pointer; }
+  .floating-toc-panel { display: none; position: absolute; right: 0; bottom: 3.4rem; width: 16rem;
+    max-height: 60vh; overflow-y: auto; background: #fff; border: 1px solid var(--ml-border);
+    border-radius: 12px; padding: 1rem 1.1rem; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18); }
+  .floating-toc.is-open .floating-toc-panel { display: block; }
+}
