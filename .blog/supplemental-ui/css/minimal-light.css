@@ -1,0 +1,124 @@
+/* Minimal light theme overlay for Antora default UI */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+
+:root {
+  --ml-accent: #2563eb;
+  --ml-text: #1a1a1a;
+  --ml-muted: #5b6472;
+  --ml-border: #e8ebef;
+  --ml-bg: #ffffff;
+  --ml-soft: #f7f9fc;
+}
+
+html, body {
+  background: var(--ml-bg);
+  color: var(--ml-text);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Header */
+.header, .navbar {
+  background: var(--ml-bg) !important;
+  border-bottom: 1px solid var(--ml-border);
+  box-shadow: none;
+}
+.navbar-brand .navbar-item, .navbar-menu .navbar-item {
+  color: var(--ml-text) !important;
+  font-weight: 600;
+}
+.navbar-menu .navbar-item:hover {
+  color: var(--ml-accent) !important;
+  background: transparent !important;
+}
+
+/* Layout: narrower reading column, more breathing room */
+.doc {
+  max-width: 46rem;
+  padding: 2.5rem 2rem 4rem;
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+.nav-container, .nav {
+  background: var(--ml-bg);
+  border-right: 1px solid var(--ml-border);
+}
+.nav-menu { padding: 1.25rem 0.75rem; }
+.nav-link, .nav-text { color: var(--ml-muted); font-size: 0.92rem; }
+.nav-link:hover { color: var(--ml-accent); }
+.nav-item.is-current-page > .nav-link {
+  color: var(--ml-accent);
+  font-weight: 700;
+}
+
+/* Typography */
+.doc h1, .doc h2, .doc h3, .doc h4 {
+  color: var(--ml-text);
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+.doc h1 { font-size: 2rem; font-weight: 800; }
+.doc h2 {
+  font-size: 1.45rem;
+  font-weight: 750;
+  margin-top: 2.4em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--ml-border);
+}
+.doc h3 { font-size: 1.18rem; font-weight: 700; margin-top: 1.9em; }
+.doc p, .doc li { color: #2c313a; }
+.doc a { color: var(--ml-accent); text-decoration: none; }
+.doc a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Code */
+.doc code {
+  background: var(--ml-soft);
+  border: 1px solid var(--ml-border);
+  border-radius: 5px;
+  padding: 0.08em 0.35em;
+  font-size: 0.88em;
+}
+.doc pre, .listingblock pre {
+  background: #f6f8fa !important;
+  border: 1px solid var(--ml-border);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  line-height: 1.6;
+}
+.doc pre code { background: transparent; border: 0; padding: 0; }
+
+/* Tables & blocks */
+.doc table.tableblock {
+  border: 1px solid var(--ml-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.doc table.tableblock th { background: var(--ml-soft); }
+.doc .admonitionblock {
+  border-radius: 10px;
+  background: var(--ml-soft);
+}
+.doc blockquote {
+  border-left: 3px solid var(--ml-accent);
+  color: var(--ml-muted);
+  padding-left: 1rem;
+}
+.doc img { border-radius: 10px; }
+
+/* Toolbar / breadcrumbs / toc */
+.toolbar {
+  background: var(--ml-bg);
+  border-bottom: 1px solid var(--ml-border);
+  box-shadow: none;
+}
+.toc .toc-menu { border-left: 1px solid var(--ml-border); }
+.toc a { color: var(--ml-muted); }
+.toc a:hover, .toc a.is-active { color: var(--ml-accent); }
+
+/* Footer */
+.footer {
+  background: var(--ml-bg);
+  border-top: 1px solid var(--ml-border);
+  color: var(--ml-muted);
+}
