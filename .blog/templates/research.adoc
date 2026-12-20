@@ -1,0 +1,17 @@
+= 문서 제목
+:page-ai-generated: true
+:page-ai-model: Muse (율동)
+:page-ai-date: YYYY-MM-DD
+:description: 한 줄 요약
+
+== 요약
+
+핵심 결론을 먼저 씁니다.
+
+== 조사 내용
+
+근거와 함께 정리합니다. 출처는 링크로 남깁니다.
+
+== 출처
+
+* https://example.com[출처 이름]

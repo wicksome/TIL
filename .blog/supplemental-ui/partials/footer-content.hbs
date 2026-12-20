@@ -1,0 +1,9 @@
+<footer class="footer">
+  {{#if page.attributes.ai-generated}}
+  <p style="font-size:0.85rem;color:#5b6472">
+    이 문서는 AI가 작성했습니다{{#if page.attributes.ai-model}} ({{page.attributes.ai-model}}){{/if}}{{#if page.attributes.ai-date}} · {{page.attributes.ai-date}}{{/if}}.
+    내용은 참고용이며 중요한 결정 전에는 원본 출처를 확인하세요.
+  </p>
+  {{/if}}
+  <p>Today I Learned</p>
+</footer>
