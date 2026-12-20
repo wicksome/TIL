@@ -9,6 +9,10 @@
       </button>
     </div>
     <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-item" style="position:relative">
+        <input id="site-search-input" type="search" placeholder="검색 (Ctrl+K)" style="padding:6px 10px;border:1px solid #e8ebef;border-radius:8px;font-size:14px;width:170px">
+        <div id="site-search-results" style="display:none;position:absolute;top:44px;right:0;width:320px;max-height:60vh;overflow:auto;background:#fff;border:1px solid #e8ebef;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.12);z-index:50"></div>
+      </div>
       <div class="navbar-end">
         <a class="navbar-item" href="/">Home</a>
         <a class="navbar-item" href="/about.html">About</a>

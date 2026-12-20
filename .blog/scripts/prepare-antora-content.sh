@@ -142,7 +142,12 @@ HEADER
       continue
     fi
 
-    printf '* xref:%s[`%s`]\n' "$rel" "$rel"
+    title="$(grep -m1 '^= ' "$file" | sed 's/^= //')"
+    if [[ -z "$title" ]]; then
+      title="$rel"
+    fi
+    category="$(dirname "$rel" | sed 's#^til/##; s#^til$#misc#')"
+    printf '* xref:%s[%s] — %s\n' "$rel" "$title" "$category"
   done < <(find "$PAGES_DIR" -type f -name '*.adoc' -print0 | sort -z)
 } > "$PAGES_DIR/pages.adoc"
 
@@ -234,6 +239,7 @@ NAV_HEADER
     if [[ "$top" == .* ]]; then
       continue
     fi
-    emit_dir_tree "$dir" "$top" 2
+    count="$(find "$dir" -type f -name '*.adoc' | wc -l | tr -d ' ')"
+    nav_line 2 "xref:pages.adoc[$top ($count)]"
   done < <(find "$TIL_PAGES_DIR" -mindepth 1 -maxdepth 1 -type d | sort)
 } > "$NAV_FILE"
