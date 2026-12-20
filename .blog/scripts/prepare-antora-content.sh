@@ -142,7 +142,7 @@ HEADER
       continue
     fi
 
-    title="$(grep -m1 '^= ' "$file" | sed 's/^= //')"
+    title="$(grep -m1 '^= ' "$file" | sed 's/^= //' || true)"
     if [[ -z "$title" ]]; then
       title="$rel"
     fi
