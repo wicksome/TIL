@@ -2,6 +2,7 @@
 :page-ai-generated: true
 :page-ai-model: Muse (율동)
 :page-ai-date: YYYY-MM-DD
+:page-tags: 태그1, 태그2
 :description: 한 줄 요약
 
 == 요약

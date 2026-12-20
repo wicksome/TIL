@@ -147,3 +147,41 @@ html, body {
   .doc { padding: 1rem 0.95rem 2.5rem; font-size: 0.95rem; }
   .doc h1 { font-size: 1.4rem; }
 }
+
+/* Blog layout: no left nav, centered column */
+.nav-container { display: none !important; }
+.toolbar { display: none !important; }
+.body { display: block; }
+.doc { margin: 0 auto; }
+body.home .doc > h1.page { display: none; }
+
+/* Post list */
+.post-list { display: flex; flex-direction: column; }
+.post-item { padding: 1.4rem 0; border-bottom: 1px solid var(--ml-border); }
+.post-item:first-child { padding-top: 0.5rem; }
+.post-meta { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; }
+.post-meta a { color: var(--ml-accent); }
+.ai-badge { color: #7c3aed; margin-left: 0.4em; }
+.doc .post-title { font-size: 1.3rem; margin: 0.3rem 0 0; border: 0; padding: 0; }
+.doc .post-title a { color: var(--ml-text); }
+.doc .post-title a:hover { color: var(--ml-accent); text-decoration: none; }
+.post-desc { color: var(--ml-muted); margin: 0.35rem 0 0; font-size: 0.95rem; }
+.post-tags { margin-top: 0.55rem; display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.tag-chip { background: var(--ml-soft); border: 1px solid var(--ml-border); border-radius: 999px;
+  padding: 0.12rem 0.65rem; font-size: 0.8rem; color: var(--ml-muted) !important; }
+.tag-chip:hover { color: var(--ml-accent) !important; text-decoration: none !important; }
+.tag-cloud { display: flex; gap: 0.5rem; flex-wrap: wrap; padding-top: 0.5rem; }
+.tag-chip-lg { font-size: 0.92rem; padding: 0.3rem 0.9rem; }
+
+/* Tools cards */
+.tool-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding-top: 0.5rem; }
+.tool-card { display: flex; flex-direction: column; gap: 0.35rem; border: 1px solid var(--ml-border);
+  border-radius: 12px; padding: 1.1rem 1.2rem; color: var(--ml-text) !important; }
+.tool-card:hover { border-color: var(--ml-accent); text-decoration: none !important; }
+.tool-card-title { font-weight: 700; font-size: 1.05rem; }
+.tool-card-desc { color: var(--ml-muted); font-size: 0.92rem; line-height: 1.55; }
+.tool-card-link { color: var(--ml-accent); font-weight: 600; font-size: 0.9rem; margin-top: 0.3rem; }
+@media screen and (max-width: 640px) {
+  .tool-cards { grid-template-columns: 1fr; }
+  .doc .post-title { font-size: 1.12rem; }
+}
