@@ -205,3 +205,58 @@ body.home .doc > h1.page { display: none; }
   .post-item { gap: 0.65rem; }
   .post-date { min-width: 4.9rem; font-size: 0.76rem; }
 }
+
+/* Code blocks: single frame (default UI styles pre.highlight > code with its
+   own background/shadow/padding, which doubled up inside our pre frame) */
+.doc .listingblock pre, .doc .literalblock pre {
+  background: #f6f8fa !important;
+  border: 1px solid var(--ml-border);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+}
+.doc .listingblock pre > code, .doc .literalblock pre > code,
+.doc pre.highlight > code {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0;
+  padding: 0;
+  display: block;
+}
+.doc .listingblock > .content {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+/* TOC: keep only the right sidebar TOC, hide the in-document one
+   (the two duplicated and disagreed with each other) */
+.doc #toc { display: none; }
+@media screen and (min-width: 1024px) {
+  main.article > .content {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 2.5rem;
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+  main.article .doc { margin: 0; flex: 1 1 auto; min-width: 0; }
+  aside.toc.sidebar {
+    display: block;
+    flex: 0 0 13rem;
+    width: 13rem;
+    order: 2;
+    padding-top: 2.5rem;
+  }
+  aside.toc.sidebar .toc-menu {
+    position: sticky;
+    top: 5rem;
+    margin-right: 0;
+    border-left: 1px solid var(--ml-border);
+    padding-left: 1rem;
+    font-size: 0.88rem;
+  }
+}
