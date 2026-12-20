@@ -8,7 +8,6 @@ Java, Spring, JavaScript, 인프라, 도구 사용법 등 실무에서 마주친
 == 연락처
 
 * GitHub: https://github.com/wicksome
-* 이메일: opid911@gmail.com
 
 == 개인정보처리방침
 
