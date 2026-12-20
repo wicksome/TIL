@@ -4,8 +4,17 @@
 (function () {
   var doc = document.querySelector('.doc');
   if (!doc) return;
+  // Listing pages (home, pagination, categories, tags, tools) render post
+  // titles as h2s, which would otherwise be picked up as TOC entries.
+  // The floating TOC is only for individual article pages.
+  if (doc.querySelector('.post-list, .tag-cloud, .tool-cards')) return;
+  var path = window.location.pathname;
+  if (path === '/' || /^\/(page|categories|tags)(\/|$)/.test(path) ||
+      /^\/(categories|tags|tools|about|privacy|pages)\.html$/.test(path)) return;
   var headings = Array.prototype.slice.call(doc.querySelectorAll('h2, h3'))
-    .filter(function (h) { return h.textContent.trim(); });
+    .filter(function (h) {
+      return h.textContent.trim() && !h.closest('.post-list, .post-item');
+    });
   if (headings.length < 3) return;
 
   headings.forEach(function (h, i) {

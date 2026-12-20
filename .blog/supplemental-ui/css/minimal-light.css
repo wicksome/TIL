@@ -261,17 +261,17 @@ body.home .doc > h1.page { display: none; }
   }
 }
 
-/* Home pagination */
-.pagination { display: flex; justify-content: center; align-items: center; gap: 0.35rem;
+/* Home pagination (own class name: Antora UI .pagination stretches) */
+.blog-pagination { display: flex; justify-content: center; align-items: center; gap: 0.35rem;
   flex-wrap: wrap; padding: 1.6rem 0 0.6rem; }
-.pagination-link { display: inline-flex; align-items: center; justify-content: center;
+.blog-pagination-link { flex: 0 0 auto; width: auto; display: inline-flex; align-items: center; justify-content: center;
   min-width: 2.2rem; height: 2.2rem; padding: 0 0.55rem; border: 1px solid var(--ml-border);
   border-radius: 8px; font-size: 0.9rem; color: var(--ml-muted) !important; }
-a.pagination-link:hover { color: var(--ml-accent) !important; border-color: var(--ml-accent);
+a.blog-pagination-link:hover { color: var(--ml-accent) !important; border-color: var(--ml-accent);
   text-decoration: none !important; }
-.pagination-link.is-current { background: var(--ml-accent); border-color: var(--ml-accent);
+.blog-pagination-link.is-current { background: var(--ml-accent); border-color: var(--ml-accent);
   color: #fff !important; font-weight: 700; }
-.pagination-link.is-disabled { opacity: 0.4; }
+.blog-pagination-link.is-disabled { opacity: 0.4; }
 
 /* Diagrams (PlantUML / Mermaid via Kroki SVG) */
 .diagramblock { margin: 1.25rem 0; text-align: center; }
@@ -323,12 +323,13 @@ aside.toc.sidebar { display: none !important; }
 .floating-toc-item a { color: var(--ml-muted) !important; display: block; }
 .floating-toc-item a:hover { color: var(--ml-accent) !important; text-decoration: none !important; }
 .floating-toc-item.is-active a { color: var(--ml-accent) !important; font-weight: 700; }
-@media screen and (min-width: 1280px) {
-  .floating-toc { top: 6rem; right: max(1.5rem, calc((100vw - 78rem) / 2 + 1.5rem)); width: 13rem; }
+@media screen and (min-width: 1440px) {
+  /* doc column is 56rem centered; place TOC fully right of it */
+  .floating-toc { top: 6rem; left: calc(50% + 29.5rem); width: 13rem; }
   .floating-toc-panel { max-height: calc(100vh - 8rem); overflow-y: auto;
     border-left: 1px solid var(--ml-border); padding-left: 1rem; }
 }
-@media screen and (max-width: 1279px) {
+@media screen and (max-width: 1439px) {
   .floating-toc { right: 1rem; bottom: 1rem; }
   .floating-toc-toggle { display: inline-block; border: 1px solid var(--ml-border);
     background: #fff; color: var(--ml-text); border-radius: 999px; padding: 0.55rem 1.1rem;

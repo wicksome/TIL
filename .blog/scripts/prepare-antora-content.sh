@@ -115,6 +115,31 @@ try:
 except Exception:
     git_dates = {}
 
+# Normalize diagram blocks in copied pages: [puml] and [source,puml] /
+# [source,plantuml] / [source,mermaid] become [plantuml] / [mermaid] so the
+# diagram extension renders them instead of showing raw @startuml source.
+# Lines inside an existing delimited block are left alone (syntax examples).
+for f in til.rglob("*.adoc"):
+    lines = f.read_text(errors="ignore").splitlines()
+    out, delim, changed = [], None, False
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if delim:
+            out.append(line)
+            if stripped == delim:
+                delim = None
+            continue
+        m = re.fullmatch(r"\[(?:source,\s*)?(puml|plantuml|mermaid)\]", stripped)
+        nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
+        if m and re.fullmatch(r"(\.{4,}|-{4,})", nxt):
+            kind = "mermaid" if m.group(1) == "mermaid" else "plantuml"
+            out.append(f"[{kind}]"); changed = True; continue
+        if re.fullmatch(r"(\.{4,}|-{4,}|={4,}|_{4,}|\*{4,}|\+{4,})", stripped):
+            delim = stripped
+        out.append(line)
+    if changed:
+        f.write_text("\n".join(out) + "\n")
+
 posts = []
 for f in sorted(til.rglob("*.adoc")):
     rel = f.relative_to(til).as_posix()
@@ -166,19 +191,19 @@ def pagination(current):
         return ""
     parts = []
     if current > 1:
-        parts.append(f'<a class="pagination-link" href="{page_url(current - 1)}">이전</a>')
+        parts.append(f'<a class="blog-pagination-link" href="{page_url(current - 1)}">이전</a>')
     else:
-        parts.append('<span class="pagination-link is-disabled">이전</span>')
+        parts.append('<span class="blog-pagination-link is-disabled">이전</span>')
     for n in range(1, total_pages + 1):
         if n == current:
-            parts.append(f'<span class="pagination-link is-current" aria-current="page">{n}</span>')
+            parts.append(f'<span class="blog-pagination-link is-current" aria-current="page">{n}</span>')
         else:
-            parts.append(f'<a class="pagination-link" href="{page_url(n)}">{n}</a>')
+            parts.append(f'<a class="blog-pagination-link" href="{page_url(n)}">{n}</a>')
     if current < total_pages:
-        parts.append(f'<a class="pagination-link" href="{page_url(current + 1)}">다음</a>')
+        parts.append(f'<a class="blog-pagination-link" href="{page_url(current + 1)}">다음</a>')
     else:
-        parts.append('<span class="pagination-link is-disabled">다음</span>')
-    return '<nav class="pagination" aria-label="페이지">' + "".join(parts) + "</nav>"
+        parts.append('<span class="blog-pagination-link is-disabled">다음</span>')
+    return '<nav class="blog-pagination" aria-label="페이지">' + "".join(parts) + "</nav>"
 
 for n in range(1, total_pages + 1):
     chunk = posts[(n - 1) * PER_PAGE:n * PER_PAGE]
