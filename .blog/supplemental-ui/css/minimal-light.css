@@ -104,6 +104,21 @@ html, body {
   color: var(--ml-muted);
   padding-left: 1rem;
 }
+/* Quote blocks: one border only (default UI adds a grey border on .quoteblock,
+   which doubled up with the blue border on the inner blockquote) */
+.doc .quoteblock, .doc .verseblock {
+  border-left: 3px solid var(--ml-accent);
+  background: var(--ml-soft);
+  color: var(--ml-muted);
+}
+.doc .quoteblock blockquote, .doc .verseblock blockquote {
+  border-left: 0;
+  padding-left: 0;
+}
+#preamble .abstract blockquote {
+  border-left: 3px solid var(--ml-accent);
+  background: var(--ml-soft);
+}
 .doc img { border-radius: 10px; }
 
 /* Toolbar / breadcrumbs / toc */
@@ -157,7 +172,10 @@ body.home .doc > h1.page { display: none; }
 
 /* Post list */
 .post-list { display: flex; flex-direction: column; }
-.post-item { padding: 1.4rem 0; border-bottom: 1px solid var(--ml-border); }
+.post-item { padding: 1.1rem 0; border-bottom: 1px solid var(--ml-border);
+  display: flex; align-items: baseline; gap: 1rem; }
+.post-date { color: #98a2b3; font-size: 0.82rem; white-space: nowrap; min-width: 5.9rem; }
+.post-main { min-width: 0; }
 .post-item:first-child { padding-top: 0.5rem; }
 .post-meta { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; }
 .post-meta a { color: var(--ml-accent); }
@@ -184,4 +202,6 @@ body.home .doc > h1.page { display: none; }
 @media screen and (max-width: 640px) {
   .tool-cards { grid-template-columns: 1fr; }
   .doc .post-title { font-size: 1.12rem; }
+  .post-item { gap: 0.65rem; }
+  .post-date { min-width: 4.9rem; font-size: 0.76rem; }
 }

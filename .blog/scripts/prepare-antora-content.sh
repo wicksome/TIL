@@ -88,16 +88,32 @@ fi
 
 
 # Generate blog pages: home post list, categories, tags, tools cards, all pages.
-python3 - "$PAGES_DIR" "$TOOLS_ATTACH_DIR" <<'PYEOF'
-import html, pathlib, re, sys
+python3 - "$PAGES_DIR" "$TOOLS_ATTACH_DIR" "$ROOT_DIR" <<'PYEOF'
+import datetime, html, pathlib, re, subprocess, sys
 from collections import defaultdict
 
-pages = pathlib.Path(sys.argv[1]); tools_dir = pathlib.Path(sys.argv[2])
+pages = pathlib.Path(sys.argv[1]); tools_dir = pathlib.Path(sys.argv[2]); root = pathlib.Path(sys.argv[3])
 til = pages / "til"
 
 def slug(s):
     s = s.strip().lower().replace(" ", "-")
     return re.sub(r"[^0-9a-z\-_가-힣]", "", s) or "misc"
+
+
+# Last-modified date per source file from git history (checkout mtimes are useless in CI).
+git_dates = {}
+try:
+    out = subprocess.run(
+        ["git", "-C", str(root), "log", "--format=@%cs", "--name-only", "--", "*.adoc"],
+        capture_output=True, text=True, timeout=120).stdout
+    cur = ""
+    for line in out.splitlines():
+        if line.startswith("@"):
+            cur = line[1:].strip()
+        elif line.strip() and cur:
+            git_dates.setdefault(line.strip(), cur)
+except Exception:
+    git_dates = {}
 
 posts = []
 for f in sorted(til.rglob("*.adoc")):
@@ -111,19 +127,22 @@ for f in sorted(til.rglob("*.adoc")):
         if m: attrs[m.group(1)] = m.group(2).strip()
     tags = [x.strip() for x in attrs.get("page-tags", "").split(",") if x.strip()]
     category = rel.split("/")[0] if "/" in rel else "misc"
+    src = root / rel
+    date = (attrs.get("page-date") or attrs.get("revdate") or git_dates.get(rel)
+            or (datetime.date.fromtimestamp(src.stat().st_mtime).isoformat() if src.exists() else ""))
     posts.append(dict(title=title, url="/til/" + rel[:-5] + ".html", category=category,
-                      tags=tags, desc=attrs.get("description", ""),
+                      tags=tags, date=date,
                       ai=attrs.get("page-ai-generated", "").lower() == "true"))
-posts.sort(key=lambda p: (p["category"].lower(), p["title"].lower()))
+posts.sort(key=lambda p: (p["date"], p["title"].lower()), reverse=True)
 
 def item(p):
     ai = ' <span class="ai-badge">AI 작성</span>' if p["ai"] else ""
-    desc = f'<p class="post-desc">{html.escape(p["desc"])}</p>' if p["desc"] else ""
     tags = "".join(f'<a class="tag-chip" href="/tags/{slug(t)}.html">#{html.escape(t)}</a>' for t in p["tags"])
     tags = f'<div class="post-tags">{tags}</div>' if tags else ""
-    return (f'<article class="post-item"><div class="post-meta">'
+    date = f'<time class="post-date" datetime="{p["date"]}">{p["date"]}</time>' if p["date"] else '<span class="post-date"></span>'
+    return (f'<article class="post-item">{date}<div class="post-main"><div class="post-meta">'
             f'<a href="/categories/{slug(p["category"])}.html">{html.escape(p["category"].upper())}</a>{ai}</div>'
-            f'<h2 class="post-title"><a href="{p["url"]}">{html.escape(p["title"])}</a></h2>{desc}{tags}</article>')
+            f'<h2 class="post-title"><a href="{p["url"]}">{html.escape(p["title"])}</a></h2>{tags}</div></article>')
 
 def listing(title, items, role=""):
     body = "\n".join(item(p) for p in items)
