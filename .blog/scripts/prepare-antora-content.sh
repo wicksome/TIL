@@ -70,17 +70,7 @@ if [[ -d "$ROOT_DIR/tools" ]]; then
   done < <(find "$ROOT_DIR/tools" -type f -print0 | sort -z)
 fi
 
-if [[ -f "$INDEX_SRC_FILE" ]]; then
-  cp "$INDEX_SRC_FILE" "$PAGES_DIR/index.adoc"
-else
-  cat > "$PAGES_DIR/index.adoc" <<'INDEX'
-= Documents
-
-* xref:about.adoc[About]
-* xref:pages.adoc[All TIL Pages]
-* xref:tools.adoc[Tools]
-INDEX
-fi
+# index.adoc (blog home post list) is generated below.
 
 if [[ -f "$ABOUT_SRC_FILE" ]]; then
   cp "$ABOUT_SRC_FILE" "$PAGES_DIR/about.adoc"
@@ -96,150 +86,104 @@ if [[ -f "$PRIVACY_SRC_FILE" ]]; then
   cp "$PRIVACY_SRC_FILE" "$PAGES_DIR/privacy.adoc"
 fi
 
-{
-  cat <<'TOOLS_HEADER'
-= Tools
 
-`tools` 하위 HTML 유틸 링크 모음입니다.
+# Generate blog pages: home post list, categories, tags, tools cards, all pages.
+python3 - "$PAGES_DIR" "$TOOLS_ATTACH_DIR" <<'PYEOF'
+import html, pathlib, re, sys
+from collections import defaultdict
 
-TOOLS_HEADER
+pages = pathlib.Path(sys.argv[1]); tools_dir = pathlib.Path(sys.argv[2])
+til = pages / "til"
 
-  while IFS= read -r -d '' file; do
-    rel="${file#"$TOOLS_ATTACH_DIR"/}"
-    if [[ "$rel" != *.html ]]; then
-      continue
-    fi
+def slug(s):
+    s = s.strip().lower().replace(" ", "-")
+    return re.sub(r"[^0-9a-z\-_가-힣]", "", s) or "misc"
 
-    label="$rel"
-    if [[ "$rel" == */index.html ]]; then
-      label="${rel%/index.html}"
-    else
-      label="${rel%.html}"
-    fi
+posts = []
+for f in sorted(til.rglob("*.adoc")):
+    rel = f.relative_to(til).as_posix()
+    text = f.read_text(errors="ignore")
+    lines = text.splitlines()
+    title = next((l[2:].strip() for l in lines if l.startswith("= ")), rel[:-5])
+    attrs = {}
+    for l in lines[:40]:
+        m = re.match(r":([\w-]+):\s*(.*)", l)
+        if m: attrs[m.group(1)] = m.group(2).strip()
+    tags = [x.strip() for x in attrs.get("page-tags", "").split(",") if x.strip()]
+    category = rel.split("/")[0] if "/" in rel else "misc"
+    posts.append(dict(title=title, url="/til/" + rel[:-5] + ".html", category=category,
+                      tags=tags, desc=attrs.get("description", ""),
+                      ai=attrs.get("page-ai-generated", "").lower() == "true"))
+posts.sort(key=lambda p: (p["category"].lower(), p["title"].lower()))
 
-    if [[ "$rel" == */index.html ]]; then
-      url="/tools/${rel%/index.html}"
-    else
-      url="/tools/$rel"
-    fi
+def item(p):
+    ai = ' <span class="ai-badge">AI 작성</span>' if p["ai"] else ""
+    desc = f'<p class="post-desc">{html.escape(p["desc"])}</p>' if p["desc"] else ""
+    tags = "".join(f'<a class="tag-chip" href="/tags/{slug(t)}.html">#{html.escape(t)}</a>' for t in p["tags"])
+    tags = f'<div class="post-tags">{tags}</div>' if tags else ""
+    return (f'<article class="post-item"><div class="post-meta">'
+            f'<a href="/categories/{slug(p["category"])}.html">{html.escape(p["category"].upper())}</a>{ai}</div>'
+            f'<h2 class="post-title"><a href="{p["url"]}">{html.escape(p["title"])}</a></h2>{desc}{tags}</article>')
 
-    printf '* link:%s[`%s`]\n' "$url" "$label"
-  done < <(find "$TOOLS_ATTACH_DIR" -type f -name '*.html' -print0 | sort -z)
-} > "$PAGES_DIR/tools.adoc"
+def listing(title, items, role=""):
+    body = "\n".join(item(p) for p in items)
+    role_line = f":page-role: {role}\n" if role else ""
+    return f"= {title}\n{role_line}\n++++\n<div class=\"post-list\">\n{body}\n</div>\n++++\n"
 
-{
-  cat <<'HEADER'
-= All TIL Pages
+(pages / "index.adoc").write_text(
+    "= Today I Learned\n:page-role: home\n"
+    ":description: 개발하면서 배운 것들을 기록하는 TIL 노트와 브라우저에서 바로 쓰는 도구 모음\n\n"
+    "++++\n<div class=\"post-list\">\n" + "\n".join(item(p) for p in posts) + "\n</div>\n++++\n")
+(pages / "pages.adoc").write_text(listing("All Pages", posts))
 
-TIL 하위 모든 AsciiDoc 페이지 목록입니다.
+by_cat, by_tag = defaultdict(list), defaultdict(list)
+for p in posts:
+    by_cat[p["category"]].append(p)
+    for t in p["tags"]: by_tag[t].append(p)
 
-HEADER
+(pages / "categories").mkdir(exist_ok=True)
+cat_items = "".join(
+    f'<article class="post-item"><h2 class="post-title"><a href="/categories/{slug(c)}.html">{html.escape(c)}</a></h2>'
+    f'<p class="post-desc">글 {len(v)}개</p></article>'
+    for c, v in sorted(by_cat.items(), key=lambda kv: kv[0].lower()))
+(pages / "categories.adoc").write_text(f"= 카테고리\n\n++++\n<div class=\"post-list\">{cat_items}</div>\n++++\n")
+for c, v in by_cat.items():
+    (pages / "categories" / f"{slug(c)}.adoc").write_text(listing(c, v))
 
-  while IFS= read -r -d '' file; do
-    rel="${file#"$PAGES_DIR"/}"
+(pages / "tags").mkdir(exist_ok=True)
+tag_items = "".join(
+    f'<a class="tag-chip tag-chip-lg" href="/tags/{slug(t)}.html">#{html.escape(t)} {len(v)}</a>'
+    for t, v in sorted(by_tag.items(), key=lambda kv: kv[0].lower()))
+(pages / "tags.adoc").write_text(f"= 태그\n\n++++\n<div class=\"tag-cloud\">{tag_items}</div>\n++++\n")
+for t, v in by_tag.items():
+    (pages / "tags" / f"{slug(t)}.adoc").write_text(listing(f"#{t}", v))
 
-    if [[ "$rel" == "index.adoc" || "$rel" == "pages.adoc" || "$rel" == "tools.adoc" ]]; then
-      continue
-    fi
+TOOL_DESC = {
+    "json": "JSON을 보기 좋게 정렬하고 검증합니다",
+    "json-diff": "두 JSON의 차이를 비교합니다",
+    "emoji-converter": "이모지와 유니코드를 변환합니다",
+    "mybatis-log-to-sql": "MyBatis 로그를 실행 가능한 SQL로 바꿉니다",
+    "timezone": "시간대를 변환합니다",
+    "rfc": "RFC 문서를 읽기 좋게 포맷합니다",
+    "urge-to-take-annual-paid-leave": "연차 촉진 관련 도구입니다",
+    "skeleton": "새 도구 템플릿입니다",
+    "redirect-with-message": "메시지와 함께 리다이렉트합니다",
+}
+cards = []
+for f in sorted(tools_dir.rglob("*.html")):
+    rel = f.relative_to(tools_dir).as_posix()
+    m = re.search(r"<title>([^<]*)</title>", f.read_text(errors="ignore"), re.I)
+    name = rel[:-len("/index.html")] if rel.endswith("/index.html") else rel[:-5]
+    title = (m.group(1).strip() if m and m.group(1).strip() else name.split("/")[-1].replace("-", " ").title())
+    url = "/tools/" + (name if rel.endswith("/index.html") else rel)
+    desc = TOOL_DESC.get(name.split("/")[-1], "브라우저에서 바로 쓰는 도구입니다")
+    cards.append(f'<a class="tool-card" href="{url}"><span class="tool-card-title">{html.escape(title)}</span>'
+                 f'<span class="tool-card-desc">{html.escape(desc)}</span>'
+                 f'<span class="tool-card-link">열기 →</span></a>')
+(pages / "tools.adoc").write_text(
+    "= Tools\n\n++++\n<div class=\"tool-cards\">\n" + "\n".join(cards) + "\n</div>\n++++\n")
 
-    title="$(grep -m1 '^= ' "$file" | sed 's/^= //' || true)"
-    if [[ -z "$title" ]]; then
-      title="$rel"
-    fi
-    category="$(dirname "$rel" | sed 's#^til/##; s#^til$#misc#')"
-    printf '* xref:%s[%s] — %s\n' "$rel" "$title" "$category"
-  done < <(find "$PAGES_DIR" -type f -name '*.adoc' -print0 | sort -z)
-} > "$PAGES_DIR/pages.adoc"
-
-{
-  cat <<'NAV_HEADER'
-* Blog
-** xref:index.adoc[Home]
-** xref:about.adoc[About]
-** xref:pages.adoc[All Pages]
-** xref:tools.adoc[Tools]
-** xref:privacy.adoc[Privacy]
-* Documents
-NAV_HEADER
-
-  stars() {
-    local depth="$1"
-    local s=""
-    local i
-    for ((i = 0; i < depth; i++)); do
-      s="${s}*"
-    done
-    printf '%s' "$s"
-  }
-
-  nav_line() {
-    local depth="$1"
-    local content="$2"
-    printf '%s %s\n' "$(stars "$depth")" "$content"
-  }
-
-  emit_dir_tree() {
-    local dir="$1"
-    local rel="$2"
-    local depth="$3"
-    local name
-    name="$(basename "$rel")"
-    local readme="$dir/README.adoc"
-
-    if [[ -f "$readme" ]]; then
-      nav_line "$depth" "xref:til/$rel/README.adoc[$name]"
-    else
-      nav_line "$depth" "$name"
-    fi
-
-    while IFS= read -r -d '' file; do
-      local base
-      base="$(basename "$file")"
-      if [[ "$base" == "README.adoc" || "$base" == .* ]]; then
-        continue
-      fi
-
-      local file_rel label
-      file_rel="${file#"$TIL_PAGES_DIR"/}"
-      label="${base%.adoc}"
-      nav_line "$((depth + 1))" "xref:til/$file_rel[$label]"
-    done < <(find "$dir" -mindepth 1 -maxdepth 1 -type f -name '*.adoc' -print0 | sort -z)
-
-    while IFS= read -r subdir; do
-      local subbase
-      subbase="$(basename "$subdir")"
-      if [[ "$subbase" == .* ]]; then
-        continue
-      fi
-      emit_dir_tree "$subdir" "$rel/$subbase" "$((depth + 1))"
-    done < <(find "$dir" -mindepth 1 -maxdepth 1 -type d | sort)
-  }
-
-  root_files=()
-  while IFS= read -r -d '' file; do
-    rel="${file#"$TIL_PAGES_DIR"/}"
-    if [[ "$rel" == "index.adoc" ]]; then
-      continue
-    fi
-    if [[ "$rel" != */* ]]; then
-      root_files+=("$rel")
-    fi
-  done < <(find "$TIL_PAGES_DIR" -maxdepth 1 -type f -name '*.adoc' -print0 | sort -z)
-
-  if [[ ${#root_files[@]} -gt 0 ]]; then
-    nav_line 2 "Misc"
-    for rel in "${root_files[@]}"; do
-      label="${rel%.adoc}"
-      nav_line 3 "xref:til/$rel[$label]"
-    done
-  fi
-
-  while IFS= read -r dir; do
-    top="$(basename "$dir")"
-    if [[ "$top" == .* ]]; then
-      continue
-    fi
-    count="$(find "$dir" -type f -name '*.adoc' | wc -l | tr -d ' ')"
-    nav_line 2 "xref:pages.adoc[$top ($count)]"
-  done < <(find "$TIL_PAGES_DIR" -mindepth 1 -maxdepth 1 -type d | sort)
-} > "$NAV_FILE"
+(pages.parent / "nav.adoc").write_text(
+    "* xref:index.adoc[글]\n* xref:categories.adoc[카테고리]\n* xref:tags.adoc[태그]\n"
+    "* xref:tools.adoc[Tools]\n* xref:about.adoc[About]\n* xref:privacy.adoc[Privacy]\n")
+PYEOF

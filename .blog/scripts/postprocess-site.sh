@@ -37,7 +37,7 @@ base = "https://wickso.me"
 urls, index = [], []
 for html in sorted(site.rglob("*.html")):
     rel = html.relative_to(site).as_posix()
-    if rel.startswith("blog/") or rel.startswith("_/"):
+    if rel.startswith("blog/") or rel.startswith("_/") or rel.startswith("_attachments/"):
         continue
     url = f"{base}/{rel}"
     urls.append(url)
