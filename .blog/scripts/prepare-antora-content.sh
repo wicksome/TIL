@@ -122,13 +122,25 @@ except Exception:
 for f in til.rglob("*.adoc"):
     lines = f.read_text(errors="ignore").splitlines()
     out, delim, changed = [], None, False
+    fence = False
     for i, line in enumerate(lines):
         stripped = line.strip()
+        if fence:
+            if stripped == "```":
+                out.append("...."); fence = False
+            else:
+                out.append(line)
+            continue
         if delim:
             out.append(line)
             if stripped == delim:
                 delim = None
             continue
+        fm = re.fullmatch(r"```(puml|plantuml|mermaid)", stripped)
+        if fm:
+            kind = "mermaid" if fm.group(1) == "mermaid" else "plantuml"
+            out.append(f"[{kind}]"); out.append("....")
+            fence = True; changed = True; continue
         m = re.fullmatch(r"\[(?:source,\s*)?(puml|plantuml|mermaid)\]", stripped)
         nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
         if m and re.fullmatch(r"(\.{4,}|-{4,})", nxt):
