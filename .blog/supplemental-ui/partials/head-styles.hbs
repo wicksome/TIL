@@ -1,3 +1,8 @@
+{{#if page.attributes.ai-generated}}
+<meta name="ai-generated" content="true">
+{{#if page.attributes.ai-model}}<meta name="ai-model" content="{{page.attributes.ai-model}}">{{/if}}
+{{#if page.attributes.ai-date}}<meta name="ai-generated-date" content="{{page.attributes.ai-date}}">{{/if}}
+{{/if}}
 <link rel="stylesheet" href="{{{uiRootPath}}}/css/site.css">
 <link rel="stylesheet" href="{{{uiRootPath}}}/css/toc-width.css">
 <link rel="stylesheet" href="{{{uiRootPath}}}/css/minimal-light.css">
