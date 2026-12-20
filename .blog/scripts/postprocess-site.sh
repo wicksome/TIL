@@ -28,3 +28,29 @@ for f in ads.txt robots.txt CNAME; do
     cp "$ROOT_DIR/$f" "$SITE_DIR/$f"
   fi
 done
+
+# Generate sitemap.xml and a client-side search index from built pages.
+python3 - "$SITE_DIR" <<'PYEOF'
+import json, pathlib, re, sys
+site = pathlib.Path(sys.argv[1])
+base = "https://wickso.me"
+urls, index = [], []
+for html in sorted(site.rglob("*.html")):
+    rel = html.relative_to(site).as_posix()
+    if rel.startswith("blog/") or rel.startswith("_/"):
+        continue
+    url = f"{base}/{rel}"
+    urls.append(url)
+    text = html.read_text(errors="ignore")
+    m = re.search(r"<title>(.*?)</title>", text, re.S)
+    title = re.sub(r"\s+", " ", m.group(1)).strip() if m else rel
+    title = title.replace(" :: TIL", "").replace(" | TIL", "")
+    category = rel.split("/")[1] if rel.startswith("til/") and "/" in rel[4:] else "misc"
+    index.append({"title": title, "url": "/" + rel, "category": category, "path": rel})
+(site / "sitemap.xml").write_text(
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls)
+    + "</urlset>\n")
+(site / "search-index.json").write_text(json.dumps(index, ensure_ascii=False))
+PYEOF

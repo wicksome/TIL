@@ -1,35 +1,22 @@
-= TIL
-:docinfo: shared
-:source-highlighter: highlight.js
-:toc: left
+= Today I Learned
+:description: 개발하면서 배운 것들을 기록하는 TIL 노트와 브라우저에서 바로 쓰는 도구 모음
 
-====
-Today I Learned
-====
+개발하면서 배운 것들을 기록하는 노트입니다.
+Java, Spring, JavaScript, 인프라, 도구 사용법 등 실무에서 마주친 문제와 해결 과정을 정리합니다.
 
-== Introduction
+== Tools
 
-[source, bash]
-----
-.
-├── <blog-post>.adoc # https://<blog-url>/<blog-post>
-├── <note>.md # nothing
-└── <category>
-    ├── README.md # nothing
-    ├── <sub-blog-post>.adoc # https://<blog-url>/<category>/<sub-blog-post>
-    └── asset
-        └── img.png
-----
+브라우저에서 바로 쓸 수 있는 작은 도구들입니다.
 
-[source, diff]
-----
-- https://github.com/wicksome/TIL/blob/master/index.adoc <1>
-+ https://wickso.me/index.html <1>
-----
-<1> 주소: `https://github.com/wicksome/TIL` → `https://wickso.me`
-+
-경로: `/TIL/blob/master` → `/`
-+
-확장자: `/index.adoc` → `/index` or `/index.html`
+* link:/tools.html[도구 전체 보기]
 
-https://github.com/wicksome/TIL[TIL]에 있는 모든 `.adoc` 파일은 `.html` 파일로 변환되어 https://github.com/wicksome/TIL/actions/workflows/pages.yml[github pages]를 통해 배포된다.
+== 노트 둘러보기
+
+* xref:pages.adoc[전체 노트 목록]
+* xref:about.adoc[소개]
+
+== 카테고리
+
+Java · Spring · JavaScript · Docker · Kubernetes · 데이터베이스 · 아키텍처 · 셸 · 도구
+
+전체 목록은 xref:pages.adoc[All Pages]에서 검색할 수 있습니다.
