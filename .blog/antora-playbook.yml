@@ -9,6 +9,10 @@ content:
       start_path: .blog/docs
       edit_url: false
 
+asciidoc:
+  extensions:
+    - ./extensions/diagram.js
+
 ui:
   bundle:
     url: https://gitlab.com/antora/antora-ui-default/-/jobs/artifacts/HEAD/raw/build/ui-bundle.zip?job=bundle-stable
