@@ -139,7 +139,12 @@ def item(p):
     ai = ' <span class="ai-badge">AI 작성</span>' if p["ai"] else ""
     tags = "".join(f'<a class="tag-chip" href="/tags/{slug(t)}.html">#{html.escape(t)}</a>' for t in p["tags"])
     tags = f'<div class="post-tags">{tags}</div>' if tags else ""
-    date = f'<time class="post-date" datetime="{p["date"]}">{p["date"]}</time>' if p["date"] else '<span class="post-date"></span>'
+    # Keep the original datetime (time/offset included) in the attribute;
+    # post-dates.js renders it as a local-timezone YYYY-MM-DD in the browser.
+    # The initial text is the date part only, so no timestamp flashes pre-JS.
+    m = re.match(r"\d{4}-\d{2}-\d{2}", p["date"])
+    date = (f'<time class="post-date" datetime="{html.escape(p["date"], quote=True)}">'
+            f'{m.group(0) if m else html.escape(p["date"])}</time>') if p["date"] else '<span class="post-date"></span>'
     return (f'<article class="post-item">{date}<div class="post-main"><div class="post-meta">'
             f'<a href="/categories/{slug(p["category"])}.html">{html.escape(p["category"].upper())}</a>{ai}</div>'
             f'<h2 class="post-title"><a href="{p["url"]}">{html.escape(p["title"])}</a></h2>{tags}</div></article>')
@@ -149,10 +154,44 @@ def listing(title, items, role=""):
     role_line = f":page-role: {role}\n" if role else ""
     return f"= {title}\n{role_line}\n++++\n<div class=\"post-list\">\n{body}\n</div>\n++++\n"
 
-(pages / "index.adoc").write_text(
-    "= Today I Learned\n:page-role: home\n"
-    ":description: 개발하면서 배운 것들을 기록하는 TIL 노트와 브라우저에서 바로 쓰는 도구 모음\n\n"
-    "++++\n<div class=\"post-list\">\n" + "\n".join(item(p) for p in posts) + "\n</div>\n++++\n")
+# Home: paginated post list, 30 per page (/, /page/2.html, ...).
+PER_PAGE = 30
+total_pages = max(1, (len(posts) + PER_PAGE - 1) // PER_PAGE)
+
+def page_url(n):
+    return "/" if n == 1 else f"/page/{n}.html"
+
+def pagination(current):
+    if total_pages <= 1:
+        return ""
+    parts = []
+    if current > 1:
+        parts.append(f'<a class="pagination-link" href="{page_url(current - 1)}">이전</a>')
+    else:
+        parts.append('<span class="pagination-link is-disabled">이전</span>')
+    for n in range(1, total_pages + 1):
+        if n == current:
+            parts.append(f'<span class="pagination-link is-current" aria-current="page">{n}</span>')
+        else:
+            parts.append(f'<a class="pagination-link" href="{page_url(n)}">{n}</a>')
+    if current < total_pages:
+        parts.append(f'<a class="pagination-link" href="{page_url(current + 1)}">다음</a>')
+    else:
+        parts.append('<span class="pagination-link is-disabled">다음</span>')
+    return '<nav class="pagination" aria-label="페이지">' + "".join(parts) + "</nav>"
+
+for n in range(1, total_pages + 1):
+    chunk = posts[(n - 1) * PER_PAGE:n * PER_PAGE]
+    content = (
+        "= Today I Learned\n:page-role: home\n"
+        ":description: 개발하면서 배운 것들을 기록하는 TIL 노트와 브라우저에서 바로 쓰는 도구 모음\n\n"
+        "++++\n<div class=\"post-list\">\n" + "\n".join(item(p) for p in chunk) + "\n</div>\n"
+        + pagination(n) + "\n++++\n")
+    if n == 1:
+        (pages / "index.adoc").write_text(content)
+    else:
+        (pages / "page").mkdir(exist_ok=True)
+        (pages / "page" / f"{n}.adoc").write_text(content)
 (pages / "pages.adoc").write_text(listing("All Pages", posts))
 
 by_cat, by_tag = defaultdict(list), defaultdict(list)

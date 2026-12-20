@@ -33,9 +33,9 @@ html, body {
   background: transparent !important;
 }
 
-/* Layout: narrower reading column, more breathing room */
+/* Layout: wide reading column */
 .doc {
-  max-width: 46rem;
+  max-width: 56rem;
   padding: 2.5rem 2rem 4rem;
   font-size: 1.02rem;
   line-height: 1.75;
@@ -239,7 +239,7 @@ body.home .doc > h1.page { display: none; }
     justify-content: center;
     align-items: flex-start;
     gap: 2.5rem;
-    max-width: 64rem;
+    max-width: 78rem;
     margin: 0 auto;
     padding: 0 1.5rem;
   }
@@ -260,3 +260,20 @@ body.home .doc > h1.page { display: none; }
     font-size: 0.88rem;
   }
 }
+
+/* Home pagination */
+.pagination { display: flex; justify-content: center; align-items: center; gap: 0.35rem;
+  flex-wrap: wrap; padding: 1.6rem 0 0.6rem; }
+.pagination-link { display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2.2rem; height: 2.2rem; padding: 0 0.55rem; border: 1px solid var(--ml-border);
+  border-radius: 8px; font-size: 0.9rem; color: var(--ml-muted) !important; }
+a.pagination-link:hover { color: var(--ml-accent) !important; border-color: var(--ml-accent);
+  text-decoration: none !important; }
+.pagination-link.is-current { background: var(--ml-accent); border-color: var(--ml-accent);
+  color: #fff !important; font-weight: 700; }
+.pagination-link.is-disabled { opacity: 0.4; }
+
+/* Diagrams (PlantUML / Mermaid via Kroki SVG) */
+.diagramblock { margin: 1.25rem 0; text-align: center; }
+.diagramblock img { max-width: 100%; height: auto; }
+.diagramblock .title { color: var(--ml-muted); font-size: 0.9rem; margin-bottom: 0.5rem; }
